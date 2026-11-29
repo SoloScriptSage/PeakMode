@@ -203,6 +203,24 @@ public sealed class CheckupLogicTests
         Assert.Equal(CheckStatus.Info, single.Status);
     }
 
+    [Fact]
+    public void AdapterWithNoNameAndNoDriverIsDropped()
+    {
+        var blank = new GpuReading("", GpuRole.Single, "", null, null, 27086);
+        Assert.Empty(SystemReader.WithDetails(new[] { blank }));
+        var kept = SystemReader.WithDetails(new[] { blank, Nvidia(null), blank with { DriverVersion = "10.0.1" } });
+        Assert.Equal(new[] { "NVIDIA GeForce RTX 3050 Ti Laptop GPU", "" }, kept.Select(g => g.Name));
+    }
+
+    [Fact]
+    public void NoGpuIsInfoWithoutAFix()
+    {
+        var r = Checks.Gpu(Array.Empty<GpuReading>(), null, Now, laptop: false);
+        Assert.Equal(CheckStatus.Info, r.Status);
+        Assert.Equal("No GPU details available", r.Detail);
+        Assert.Equal("", r.Fix);
+    }
+
     // ── memory integrity: never a recommendation ────────────────────────────
     [Theory]
     [InlineData((int)HvciState.On, "ON")]
