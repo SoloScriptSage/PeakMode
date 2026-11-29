@@ -240,7 +240,7 @@ All on-machine tests ran on one PC: Windows 11 Pro 23H2 (22631), AMD Ryzen 7 480
 | 0.3.0: GPU of the boosted game | Partly | | Counter sampling checked by hand on a running game (its 3D load on the LUID read as the discrete GPU); the recorder and the core "gpu" event are unit-tested and self-tested. A real boost with a target process: **untested** |
 | 0.3.0: Checkup screen in the real window | **Untested** | | Off-screen render of the real XAML in the UI tests; not opened by hand |
 | 0.3.0: Checkup on Intel, desktop, single-GPU or HVCI-on PCs | **Untested** | | Rules covered by unit tests on fake readings |
-| 0.3.0: UI unit tests (adds the Checkup readers, rules, screen and GPU recorder) | Yes (177 pass) | | Locally |
+| 0.3.0: UI unit tests (adds the Checkup readers, rules, screen and GPU recorder) | Yes (179 pass) | | Locally |
 
 ---
 
