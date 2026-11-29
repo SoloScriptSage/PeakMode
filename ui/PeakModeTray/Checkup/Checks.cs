@@ -196,7 +196,8 @@ namespace PeakModeTray.Checkup
         public static CheckResult Gpu(IReadOnlyList<GpuReading> gpus, BoostGpu? last, DateTime now, bool laptop)
         {
             const string id = "gpu", name = "Graphics";
-            if (gpus.Count == 0) return Unreadable(id, name, Icons.Gpu);
+            if (gpus.Count == 0)
+                return new(id, name, Icons.Gpu, CheckStatus.Info, "N/A", "No GPU details available");
             bool hybrid = gpus.Any(g => g.Role == GpuRole.Discrete) && gpus.Any(g => g.Role == GpuRole.Integrated);
             var main = gpus.FirstOrDefault(g => g.Role == GpuRole.Discrete) ?? gpus[0];
             bool Old(GpuReading g) => g.DriverDate is { } d && now - d > DriverAgeLimit;

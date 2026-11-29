@@ -171,8 +171,13 @@ namespace PeakModeTray.Checkup
                 finally { Marshal.FreeHGlobal(e.pAdapters); }
             }
             catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { }
-            return list;
+            return WithDetails(list);
         }
+
+        // A VM or the Microsoft Basic Display Adapter can list a hardware adapter
+        // with no name and no driver version; it tells the user nothing, so it is dropped
+        internal static IReadOnlyList<GpuReading> WithDetails(IEnumerable<GpuReading> gpus) =>
+            gpus.Where(g => g.Name.Length > 0 || g.DriverVersion.Length > 0).ToList();
 
         private static uint QueryUInt(uint adapter, int type)
         {
