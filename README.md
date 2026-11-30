@@ -238,7 +238,7 @@ All on-machine tests ran on one PC: Windows 11 Pro 23H2 (22631), AMD Ryzen 7 480
 | 0.3.0: PC Checkup reads without admin | Yes | | `scripts/checkup-probe.ps1` elevated and at Medium integrity (started through explorer.exe), and the app's reader tests at Medium integrity; only `MSAcpi_ThermalZoneTemperature` needs admin, so it is not used. Not tried from a separate standard user account. [Results](docs/checkup.md) |
 | 0.3.0: PC Checkup readers on the test PC | Yes | | Two external displays (165 of 240 Hz on one), 2 × DDR4-3200 SODIMM at 3200, NVIDIA and AMD adapters with hybrid roles, driver versions and dates, Memory Integrity off, GPU and thermal-zone temperatures |
 | 0.3.0: GPU of the boosted game | Partly | | Counter sampling checked by hand on a running game (its 3D load on the LUID read as the discrete GPU); the recorder and the core "gpu" event are unit-tested and self-tested. A real boost with a target process: **untested** |
-| 0.3.0: Checkup screen in the real window | **Untested** | | Off-screen render of the real XAML in the UI tests; not opened by hand |
+| 0.3.0: Checkup screen in the real window | Yes | | Release build, opened by hand: all six rows rendered, no clipped text. Display: Q27G4ZR at 165 of 240 Hz (WORTH CHECKING), MSI at 165 of 165 (OK); after switching to 200 Hz, RE-CHECK showed 200 of 240. Graphics: NVIDIA 566.07, 25 months (WORTH CHECKING). Memory 3200 of 3200; Power AC, Best performance; Memory Integrity OFF (INFO); Temperatures with the thermal zone label |
 | 0.3.0: Checkup on Intel, desktop, single-GPU or HVCI-on PCs | **Untested** | | Rules covered by unit tests on fake readings |
 | 0.3.0: UI unit tests (adds the Checkup readers, rules, screen and GPU recorder) | Yes (179 pass) | | Locally |
 
