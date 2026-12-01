@@ -22,6 +22,24 @@ public sealed class CheckupLogicTests
         Assert.DoesNotContain("select", r.Fix);   // one display: nothing to pick
     }
 
+    [Fact]
+    public void ExternalDisplayFixMentionsTheCable()
+    {
+        var r = Checks.Display(new[] { Disp(165, 240) });
+        Assert.Equal("Settings › System › Display › Advanced display › Choose a refresh rate › 240 Hz. " +
+                     "If it flickers or goes black at 240 Hz, the cable may not carry that rate: use a DisplayPort 1.4 (HBR3) cable.",
+                     r.Fix);
+    }
+
+    [Fact]
+    public void BuiltInDisplayFixHasNoCableHint()
+    {
+        var r = Checks.Display(new[] { Disp(60, 144, "Panel", builtIn: true) });
+        Assert.Equal(CheckStatus.WorthChecking, r.Status);
+        Assert.Equal("Settings › System › Display › Advanced display › Choose a refresh rate › 144 Hz.", r.Fix);
+        Assert.DoesNotContain("cable", r.Fix);
+    }
+
     [Theory]
     [InlineData(60, 60)]
     [InlineData(59, 60)]     // 59.94 Hz modes report as 59

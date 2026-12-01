@@ -95,8 +95,11 @@ namespace PeakModeTray.Checkup
             if (!Below(main))
                 return new(id, name, Icons.Display, CheckStatus.Ok, value, detail, Lines: lines);
             string which = displays.Count > 1 ? $" › select {Label(main)}" : "";
+            // A built-in panel has no cable to change
+            string cable = main.BuiltIn ? ""
+                : $" If it flickers or goes black at {main.MaxHz} Hz, the cable may not carry that rate: use a DisplayPort 1.4 (HBR3) cable.";
             return new(id, name, Icons.Display, CheckStatus.WorthChecking, value, detail,
-                Fix: $"Settings › System › Display › Advanced display{which} › Choose a refresh rate › {main.MaxHz} Hz.",
+                Fix: $"Settings › System › Display › Advanced display{which} › Choose a refresh rate › {main.MaxHz} Hz.{cable}",
                 Lines: lines);
         }
 
