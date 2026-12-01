@@ -63,7 +63,9 @@ Findings that shaped the checks:
   current resolution (`EnumDisplaySettingsEx`); the monitor name and whether it is built in
   (`QueryDisplayConfig`, `DisplayConfigGetDeviceInfo`).
 - **Worth checking:** a display runs more than 1 Hz below the highest rate at its resolution.
-- **Fix:** Settings › System › Display › Advanced display › Choose a refresh rate.
+- **Fix:** Settings › System › Display › Advanced display › Choose a refresh rate. For an external
+  display it adds: if it flickers or goes black at the top rate, the cable may not carry that rate;
+  use a DisplayPort 1.4 (HBR3) cable. Not shown for a built-in display.
 - **Can't tell:** whether the rate is capped on purpose, whether the top mode is stable over the
   cable, or variable refresh rate.
 
