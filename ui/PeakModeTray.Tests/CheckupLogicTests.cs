@@ -181,9 +181,50 @@ public sealed class CheckupLogicTests
         var r = Checks.Gpu(new[] { Nvidia(new DateTime(2024, 10, 20)), Amd(Now.AddMonths(-2)) }, null, Now, laptop: true);
         Assert.Equal(CheckStatus.WorthChecking, r.Status);
         Assert.Equal("DRIVER 566.07 · 25 MO.", r.Value);
-        Assert.Contains("October 2024", r.Fix);
-        Assert.Contains("NVIDIA or your laptop maker", r.Fix);
+        Assert.Equal("The NVIDIA GeForce RTX 3050 Ti Laptop GPU driver is from October 2024. " +
+                     "Get the current one from your laptop maker, or from NVIDIA.", r.Fix);
         Assert.Contains(r.AllLines, l => l.K == "discrete" && l.V.Contains("older than 12 months"));
+    }
+
+    // The test PC: NVIDIA driver from October 2024, AMD 31.0.21916.2 from June 2024
+    private static readonly GpuReading[] BothOld = { Amd(new DateTime(2024, 6, 1)), Nvidia(new DateTime(2024, 10, 20)) };
+
+    [Fact]
+    public void EveryOldDriverIsNamedAndLaptopMakerComesFirst()
+    {
+        var r = Checks.Gpu(BothOld, null, Now, laptop: true);
+        Assert.Equal(CheckStatus.WorthChecking, r.Status);
+        Assert.Equal("The NVIDIA GeForce RTX 3050 Ti Laptop GPU driver is from October 2024 and " +
+                     "the AMD Radeon(TM) Graphics driver is from June 2024. " +
+                     "Get the current ones from your laptop maker, or from NVIDIA and AMD.", r.Fix);
+    }
+
+    [Fact]
+    public void OldDriversOnADesktopPointToTheGpuMakers()
+    {
+        var r = Checks.Gpu(BothOld, null, Now, laptop: false);
+        Assert.EndsWith("Get the current ones from NVIDIA and AMD.", r.Fix);
+        Assert.DoesNotContain("laptop maker", r.Fix);
+    }
+
+    [Fact]
+    public void ThreeOldDriversAreListedAndEachMakerNamedOnce()
+    {
+        var second = Nvidia(new DateTime(2024, 1, 5)) with { Name = "NVIDIA RTX A2000", Role = GpuRole.Single, Luid = 3 };
+        var r = Checks.Gpu(BothOld.Append(second).ToArray(), null, Now, laptop: false);
+        Assert.Equal("The NVIDIA GeForce RTX 3050 Ti Laptop GPU driver is from October 2024, " +
+                     "the AMD Radeon(TM) Graphics driver is from June 2024 and " +
+                     "the NVIDIA RTX A2000 driver is from January 2024. " +
+                     "Get the current ones from NVIDIA and AMD.", r.Fix);
+    }
+
+    [Fact]
+    public void GameOnTheBuiltInGpuStillWinsOverOldDrivers()
+    {
+        var last = new BoostGpu("dota2.exe", "AMD Radeon(TM) Graphics", "integrated", Now.AddDays(-1));
+        var r = Checks.Gpu(BothOld, last, Now, laptop: true);
+        Assert.StartsWith("dota2.exe ran on the built-in GPU.", r.Fix);
+        Assert.Equal(2, r.AllLines.Count(l => l.V.Contains("older than 12 months")));
     }
 
     [Fact]

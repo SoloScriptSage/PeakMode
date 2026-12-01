@@ -196,6 +196,20 @@ namespace PeakModeTray.Checkup
 
         private static string MonthYear(DateTime d) => d.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
 
+        // "A, B and C"
+        private static string JoinAnd(IReadOnlyList<string> items) =>
+            items.Count <= 1 ? string.Join("", items) : string.Join(", ", items.Take(items.Count - 1)) + " and " + items[^1];
+
+        // Names every adapter with an old driver; on laptops the laptop maker comes first
+        private static string OldDriversFix(IReadOnlyList<GpuReading> old, bool laptop)
+        {
+            string drivers = JoinAnd(old.Select(g => $"the {g.Name} driver is from {MonthYear(g.DriverDate!.Value)}").ToList());
+            string vendors = JoinAnd(old.Select(g => Vendor(g.Name)).Distinct().ToList());
+            string ones = old.Count > 1 ? "ones" : "one";
+            string from = laptop ? $"your laptop maker, or from {vendors}" : vendors;
+            return $"T{drivers[1..]}. Get the current {ones} from {from}.";
+        }
+
         public static CheckResult Gpu(IReadOnlyList<GpuReading> gpus, BoostGpu? last, DateTime now, bool laptop)
         {
             const string id = "gpu", name = "Graphics";
@@ -204,7 +218,8 @@ namespace PeakModeTray.Checkup
             bool hybrid = gpus.Any(g => g.Role == GpuRole.Discrete) && gpus.Any(g => g.Role == GpuRole.Integrated);
             var main = gpus.FirstOrDefault(g => g.Role == GpuRole.Discrete) ?? gpus[0];
             bool Old(GpuReading g) => g.DriverDate is { } d && now - d > DriverAgeLimit;
-            var old = gpus.Where(Old).OrderByDescending(g => g == main).FirstOrDefault();
+            // every adapter with an old driver, the main one first, then in reading order (stable sort)
+            var old = gpus.Where(Old).OrderByDescending(g => g == main).ToList();
             bool ranOnIntegrated = hybrid && last?.Role == "integrated";
 
             string value = "DRIVER " + DriverLabel(main) +
@@ -218,10 +233,9 @@ namespace PeakModeTray.Checkup
             lines.Add(L("read from", "adapters and their hybrid role (D3DKMT), driver version and date (device properties); the GPU per process is sampled during a boost"));
             lines.Add(L("can't tell", "which GPU a game used outside a PeakMode boost, or whether a newer driver exists"));
 
-            string maker = Vendor(old?.Name ?? main.Name) + (laptop ? " or your laptop maker" : "");
             string fix = ranOnIntegrated
                 ? $"{last!.Process} ran on the built-in GPU. Settings › System › Display › Graphics › {last.Process} › High performance."
-                : old != null ? $"The {old.Name} driver is from {MonthYear(old.DriverDate!.Value)}. Get the current one from {maker}."
+                : old.Count > 0 ? OldDriversFix(old, laptop)
                 : "";
             return new(id, name, Icons.Gpu, fix.Length > 0 ? CheckStatus.WorthChecking : CheckStatus.Info, value, detail,
                 Fix: fix, Lines: lines);
