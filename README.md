@@ -83,7 +83,7 @@ The release is self-contained: no .NET runtime needs to be installed. Exiting th
 - **Write-ahead snapshot.** Before each individual change, PeakMode writes the original value to `C:\ProgramData\PeakMode\snapshot.json`. If another program briefly has the file open, the write is retried for about half a second. If the write still fails, the change is not made. Values that did not exist before are recorded as such and deleted again on restore.
 - **Restore works from a fresh process.** Restore uses only the snapshot file, in reverse order. The file is deleted only when every item was restored; failed items stay in it so you can retry.
 - **Crash or reboot while active.** On the next start the tray asks whether to restore the original settings, and the History screen shows a restore banner. Until then the tray shows "restore pending".
-- **Logoff and shutdown.** The tray restores on session end. If Windows ends it first, you get the restore prompt on the next start.
+- **Logoff and shutdown.** Meant to restore on session end, but it currently doesn't ([#17](https://github.com/SoloScriptSage/PeakMode/issues/17)): the tweaks stay applied until the restore prompt on the next start. Until it's fixed, restore before you sign out or shut down.
 - **Locked-down state folder.** `C:\ProgramData\PeakMode` is accessible to Administrators and SYSTEM only. PeakMode repairs that ACL on startup, refuses a folder or snapshot file not owned by Administrators/SYSTEM, and only restores registry values under the three keys it changes.
 - **Session log.** `C:\ProgramData\PeakMode\sessions.jsonl` records each session's start, its snapshot entries and how it ended (what restored it, ok or partial, how many items). It is append-only, in the same locked-down folder, and moves to `sessions.1.jsonl` at 1 MB. Writing it never blocks activate or restore.
 - **Log.** `C:\ProgramData\PeakMode\peakmode.log` (also reachable from the tray menu).
@@ -250,6 +250,7 @@ All on-machine tests ran on one PC: Windows 11 Pro 23H2 (22631), AMD Ryzen 7 480
 - [#2](https://github.com/SoloScriptSage/PeakMode/issues/2) Snapshot owner is never checked for liveness; a second process can restore a live instance's tweaks
 - [#3](https://github.com/SoloScriptSage/PeakMode/issues/3) Active instance does not notice when another process restored its snapshot
 - [#7](https://github.com/SoloScriptSage/PeakMode/issues/7) Windows Search can restart within seconds of being stopped, so that tweak may not last for the whole boost (restore is unaffected). Since 0.2.1 the Background services card shows RESTARTED and names the service instead of APPLIED; the service is still not kept stopped
+- [#17](https://github.com/SoloScriptSage/PeakMode/issues/17) Restore on sign-out and shutdown never runs: the tweaks stay applied until PeakMode starts again and you accept the restore prompt. Until it's fixed, restore from the tray icon or the Boost screen before you sign out or shut down.
 
 Fixed in 0.2.1:
 
