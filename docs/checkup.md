@@ -99,6 +99,10 @@ Findings that shaped the checks:
   3D use is seen yet, it tries again every 30 s, up to 10 times. Restore or exit stops it.
 - **Worth checking:** the last boosted game ran on the integrated GPU while a discrete one exists,
   or a driver is older than 12 months.
+- **Fix:** for a game on the integrated GPU, the Windows Graphics setting for that game (old drivers
+  then show only in the detail lines). Otherwise every adapter with an old driver is named with its
+  driver date, the main GPU first, then where to get the current ones: the GPU makers, or on a
+  laptop the laptop maker first, then the GPU makers.
 - **No GPU details:** an adapter with no name and no driver version is dropped. A VM or a PC on
   the Microsoft Basic Display Adapter can list only such an adapter (the GitHub Actions runner
   does); the row is then INFO, "No GPU details available", with no fix.
