@@ -70,3 +70,6 @@ test-results/
 
 # Local research notes (not committed for now)
 research/
+
+# Local Claude Code rules (not committed)
+CLAUDE.local.md
